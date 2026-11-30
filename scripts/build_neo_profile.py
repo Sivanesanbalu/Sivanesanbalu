@@ -16,6 +16,7 @@ import json
 import math
 import os
 import random
+import subprocess
 import urllib.request
 from html import escape
 from pathlib import Path
@@ -106,6 +107,41 @@ CUBE_V = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
 CUBE_E = [(a, b) for a in range(8) for b in range(a + 1, 8) if sum(CUBE_V[a][i] != CUBE_V[b][i] for i in range(3)) == 1]
 OCTA_V = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 OCTA_E = [(a, b) for a in range(6) for b in range(a + 1, 6) if OCTA_V[a] != tuple(-c for c in OCTA_V[b])]
+ICO0_V, ICO0_E = icosphere(0)
+
+
+def iso_bar(cx: float, cy: float, w: float, d: float, h: float,
+            top_col: str, left_col: str, right_col: str,
+            stroke_col: str = "", beacon: bool = False, delay: float = 0.0) -> str:
+    """Render a 3D isometric prism tower centered at base (cx, cy) with height h."""
+    dx, dy = w * 0.866, w * 0.5
+    lx, ly = d * 0.866, d * 0.5
+    # Base diamond: front (cx, cy), right (cx+dx, cy-dy), back (cx+dx-lx, cy-dy-ly), left (cx-lx, cy-ly)
+    p_f = (cx, cy)
+    p_r = (cx + dx, cy - dy)
+    p_l = (cx - lx, cy - ly)
+    # Top diamond shifted up by h
+    t_f = (p_f[0], p_f[1] - h)
+    t_r = (p_r[0], p_r[1] - h)
+    t_b = (cx + dx - lx, cy - dy - ly - h)
+    t_l = (p_l[0], p_l[1] - h)
+
+    def pts(ps):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)
+
+    st = f' stroke="{stroke_col}" stroke-width="0.6" stroke-opacity="0.65"' if stroke_col else ""
+    out = [
+        f'<polygon points="{pts([t_l, t_f, p_f, p_l])}" fill="{left_col}"{st}/>',
+        f'<polygon points="{pts([t_f, t_r, p_r, p_f])}" fill="{right_col}"{st}/>',
+        f'<polygon points="{pts([t_b, t_r, t_f, t_l])}" fill="{top_col}"{st}/>',
+    ]
+    if beacon and h > 16:
+        bx, by = (t_b[0] + t_f[0]) / 2, (t_b[1] + t_f[1]) / 2
+        out.append(
+            f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="2.2" fill="#ffffff">'
+            f'<animate attributeName="opacity" values="1;.2;1" dur="1.8s" begin="{delay:.2f}s" repeatCount="indefinite"/></circle>'
+        )
+    return "".join(out)
 
 
 def wire3d(verts, edges, cx, cy, size, sym, frames, dur, tilt, color, node_color=None, node_r=0.0,
@@ -243,6 +279,15 @@ def hero() -> str:
                  f'<animate attributeName="opacity" values="{op}" keyTimes="{kts}" calcMode="discrete" dur="{cyc}s" repeatCount="indefinite"/></rect>')
     b.append(f'<rect x="300" y="226" width="600" height="30" rx="15" fill="#05040f" fill-opacity=".55"/>')
     b.append(t(600, 246, "Building low-latency Voice AI, RAG copilots & autonomous agent systems", 17, "#cfd6ff", 500, "middle"))
+    # flanking 3D neural gyroscopes (real perspective-projected polyhedra)
+    b.append('<g class="bob">'
+             + wire3d(ICO0_V, ICO0_E, 148, 175, 58, 2 * math.pi / 5, 24, 6.0, 0.35, CYAN, "#ffffff", 2.8, 1.3)
+             + wire3d(OCTA_V, OCTA_E, 148, 175, 34, math.pi, 24, 4.2, -0.45, PINK, AMBER, 2.2, 1.1, spin=rz)
+             + '</g>')
+    b.append('<g class="bob2">'
+             + wire3d(CUBE_V, CUBE_E, 1052, 175, 44, math.pi / 2, 24, 5.5, 0.42, VIOLET, CYAN, 2.8, 1.4)
+             + wire3d(ICO0_V, ICO0_E, 1052, 175, 26, -2 * math.pi / 5, 24, 4.5, -0.3, AMBER, "#ffffff", 1.8, 1.0)
+             + '</g>')
     # HUD
     b.append(f'<g class="m" font-size="12" fill="{CYAN}">'
              f'<circle cx="34" cy="30" r="5" fill="{GREEN}" class="blink"/>'
@@ -411,11 +456,15 @@ def wrap(s: str, n: int) -> list[str]:
     return out + [cur]
 
 
-def card(p, idx) -> str:
-    _, icon, title, lang, lcol, status, desc, tags, _ = p
+def card(p, idx, repo_map: dict | None = None) -> str:
+    _, icon, title, lang, lcol, status, desc, tags, repo_name = p
     W, H = 600, 250
     accent = [CYAN, PINK, AMBER, GREEN, VIOLET, "#ff6b6b"][idx % 6]
     per = 2 * (576 + 226)
+    shapes = [(CUBE_V, CUBE_E, math.pi / 2), (OCTA_V, OCTA_E, math.pi), (ICO0_V, ICO0_E, 2 * math.pi / 5)]
+    sv, se, ssym = shapes[idx % 3]
+    live = (repo_map or {}).get(repo_name.lower())
+    stars_str = f" · ★ {live['stargazers_count']}" if live and live.get("stargazers_count", 0) > 0 else ""
     b = [f"""<defs><linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="{accent}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
 <linearGradient id="glare" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <radialGradient id="blob" cx=".9" cy="0" r=".9"><stop offset="0" stop-color="{accent}" stop-opacity=".22"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>
@@ -428,11 +477,11 @@ def card(p, idx) -> str:
 <animate attributeName="stroke-dashoffset" from="0" to="-{per}" dur="6s" begin="-{idx}s" repeatCount="indefinite"/></rect>
 <g clip-path="url(#cp)"><rect x="-200" y="0" width="160" height="{H}" fill="url(#glare)" transform="skewX(-20)">
 <animate attributeName="x" values="-200;-200;800" keyTimes="0;.6;1" dur="7s" begin="{idx * 0.8}s" repeatCount="indefinite"/></rect></g>
-<circle cx="62" cy="62" r="26" fill="{accent}" fill-opacity=".14" stroke="{accent}" stroke-opacity=".6">
-<animate attributeName="r" values="26;29;26" dur="2.4s" repeatCount="indefinite"/></circle>
-<text x="62" y="71" font-size="24" text-anchor="middle">{icon}</text>
-{t(102, 58, title, 24, INK, 800)}
-<circle cx="108" cy="78" r="5" fill="{lcol}"/>{t(118, 83, lang, 13, DIM, 500)}"""]
+<circle cx="62" cy="62" r="28" fill="{accent}" fill-opacity=".08" stroke="{accent}" stroke-opacity=".35"/>
+{wire3d(sv, se, 62, 62, 20, ssym, 18, 5.5, 0.4, accent, "#ffffff", 1.6, 1.1)}
+<text x="62" y="69" font-size="18" text-anchor="middle">{icon}</text>
+{t(104, 58, title, 24, INK, 800)}
+<circle cx="110" cy="78" r="5" fill="{lcol}"/>{t(120, 83, lang + stars_str, 13, DIM, 500)}"""]
     pw = len(status) * 7.6 + 22
     b.append(f'<rect x="{570 - pw:.0f}" y="36" width="{pw:.0f}" height="24" rx="12" fill="{accent}" fill-opacity=".14" stroke="{accent}"/>'
              f'<circle cx="{582 - pw:.0f}" cy="48" r="3.5" fill="{accent}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>'
@@ -545,11 +594,46 @@ def api(path: str):
     tok = os.environ.get("GITHUB_TOKEN")
     if tok:
         req.add_header("Authorization", f"Bearer {tok}")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except Exception:
+        out = subprocess.check_output(["gh", "api", path.lstrip("/")], text=True, timeout=30)
+        return json.loads(out)
 
 
-def stats() -> str:
+def graphql(query: str, variables: dict):
+    tok = os.environ.get("GITHUB_TOKEN")
+    if tok:
+        payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.github.com/graphql",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {tok}",
+                "Content-Type": "application/json",
+                "User-Agent": "neo-profile-builder",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.load(r)
+            if "errors" in data:
+                raise RuntimeError(f"GraphQL error: {data['errors']}")
+            return data.get("data")
+        except Exception:
+            pass
+    args = ["gh", "api", "graphql", "-f", f"query={query}"]
+    for k, v in variables.items():
+        args += ["-F", f"{k}={v}"]
+    out = subprocess.check_output(args, text=True, timeout=30)
+    data = json.loads(out)
+    if "errors" in data:
+        raise RuntimeError(f"GraphQL error: {data['errors']}")
+    return data.get("data")
+
+
+def fetch_github_data():
     user = api(f"/users/{USER}")
     repos = []
     for page in range(1, 5):
@@ -558,6 +642,186 @@ def stats() -> str:
         if len(chunk) < 100:
             break
     own = [r for r in repos if not r["fork"] and r["name"] != USER]
+    repo_map = {r["name"].lower(): r for r in own}
+
+    calendar = None
+    try:
+        gql = graphql(
+            """query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays {
+                        date
+                        contributionCount
+                      }
+                    }
+                  }
+                }
+              }
+            }""",
+            {"login": USER},
+        )
+        if gql and gql.get("user"):
+            calendar = gql["user"]["contributionsCollection"]["contributionCalendar"]
+    except Exception as exc:
+        print(f"graphql calendar skipped: {exc}")
+
+    return user, own, repo_map, calendar
+
+
+def city_3d(calendar: dict) -> str:
+    """Render a 3D isometric NEO-CITY contribution skyline from GitHub GraphQL calendar."""
+    W, H = 1200, 460
+    weeks = calendar["weeks"]
+    all_days = [d for w in weeks for d in w["contributionDays"]]
+    total = calendar["totalContributions"]
+
+    # Compute streaks & peak
+    cur_streak = 0
+    for d in reversed(all_days):
+        if d["contributionCount"] > 0:
+            cur_streak += 1
+        elif cur_streak > 0:
+            break
+    # Allow today to be 0 if yesterday had commits
+    if cur_streak == 0 and len(all_days) > 1:
+        for d in reversed(all_days[:-1]):
+            if d["contributionCount"] > 0:
+                cur_streak += 1
+            else:
+                break
+
+    best_streak, run = 0, 0
+    peak_day = ("", 0)
+    for d in all_days:
+        c = d["contributionCount"]
+        if c > peak_day[1]:
+            peak_day = (d["date"], c)
+        if c > 0:
+            run += 1
+            best_streak = max(best_streak, run)
+        else:
+            run = 0
+
+    show_weeks = weeks[-34:]
+    max_c = max((d["contributionCount"] for w in show_weeks for d in w["contributionDays"]), default=1) or 1
+
+    b = [f"""<defs>
+<linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05040f"/><stop offset="1" stop-color="#0d0928"/></linearGradient>
+<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="url(#cbg)" stroke="{CYAN}" stroke-opacity=".45"/>
+<circle cx="38" cy="34" r="5" fill="{GREEN}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+{t(52, 39, "NEO-CITY // 3D CONTRIBUTION SKYLINE (LAST 34 WEEKS)", 13, CYAN, 700, cls="m", extra='letter-spacing="2"')}
+{t(1164, 39, f"LIVE GRAPHQL · {len(show_weeks) * 7} DAYS", 11, DIM, 500, "end", "m")}"""]
+
+    # Isometric city grid (back-to-front painter's order)
+    ox, oy = 320, 108
+    step = 15.5
+    bar = 12.2
+    dx_s, dy_s = step * 0.866, step * 0.5
+
+    def palette(c: int):
+        if c == 0:
+            return ("#161b3a", "#0d1026", "#111530", "#262d5e", False)
+        ratio = c / max_c
+        if ratio < 0.25:
+            return ("#00a8cc", "#006b85", "#0088aa", CYAN, False)
+        if ratio < 0.55:
+            return ("#00f0ff", "#008bb0", "#00bedb", "#ffffff", False)
+        if ratio < 0.80:
+            return ("#a855f7", "#5b21b6", "#7c3aed", PINK, True)
+        return ("#3dff9a", "#0f766e", "#10b981", "#ffffff", True)
+
+    for wi, w in enumerate(show_weeks):
+        for di, d in enumerate(w["contributionDays"]):
+            c = d["contributionCount"]
+            cx = ox + wi * dx_s - di * dx_s
+            cy = oy + wi * dy_s + di * dy_s
+            h = 3.5 if c == 0 else min(86.0, 8.0 + (c / max_c) ** 0.75 * 76.0)
+            tc, lc, rc, sc, beacon = palette(c)
+            b.append(iso_bar(cx, cy, bar, bar, h, tc, lc, rc, sc, beacon, delay=(wi * 0.08 + di * 0.13) % 2.0))
+
+    # Right-side 3D HUD Telemetry Cards
+    hud = [
+        (str(total), "YEAR CONTRIBUTIONS", CYAN),
+        (f"{cur_streak}d", "CURRENT STREAK", GREEN),
+        (f"{best_streak}d", "LONGEST STREAK", AMBER),
+        (f"{peak_day[1]}", f"PEAK · {peak_day[0][5:]}" if peak_day[0] else "PEAK DAY", PINK),
+    ]
+    for i, (val, lab, col) in enumerate(hud):
+        hx, hy = 870, 68 + i * 92
+        b.append(
+            f'<rect x="{hx}" y="{hy}" width="290" height="78" rx="12" fill="#ffffff" fill-opacity=".04" stroke="{col}" stroke-opacity=".45"/>'
+            f'<rect x="{hx}" y="{hy}" width="4" height="78" rx="2" fill="{col}"/>'
+            + t(hx + 22, hy + 42, val, 30, col, 900, extra='filter="url(#glow)"')
+            + t(hx + 22, hy + 62, lab, 11, DIM, 700, cls="m", extra='letter-spacing="1.2"')
+        )
+
+    # Bottom legend
+    b.append(t(40, 434, "INTENSITY:", 11, DIM, 600, cls="m"))
+    for idx, (col, lbl) in enumerate([("#161b3a", "0"), ("#00a8cc", "LOW"), (CYAN, "MED"), (VIOLET, "HIGH"), (GREEN, "PEAK")]):
+        lx = 128 + idx * 68
+        b.append(f'<rect x="{lx}" y="424" width="12" height="12" rx="3" fill="{col}" stroke="#ffffff" stroke-opacity=".2"/>'
+                 + t(lx + 18, 434, lbl, 11, DIM, 500, cls="m"))
+
+    return svg(W, H, "".join(b), "", f"3D Isometric Contribution Skyline for {USER}: {total} contributions in the last year")
+
+
+def radar_3d(own: list[dict]) -> str:
+    """Auto-generated 2x3 3D Holographic Repo Radar of the 6 most recently pushed repos."""
+    W, H = 1200, 460
+    latest = sorted(own, key=lambda r: r["pushed_at"], reverse=True)[:6]
+    now = dt.datetime.now(dt.timezone.utc)
+    accents = [CYAN, PINK, AMBER, GREEN, VIOLET, "#ff6b6b"]
+    shapes = [(CUBE_V, CUBE_E, math.pi / 2), (OCTA_V, OCTA_E, math.pi), (ICO0_V, ICO0_E, 2 * math.pi / 5)]
+
+    b = [f"""<defs>
+<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="{PANEL}" stroke="{VIOLET}" stroke-opacity=".5"/>
+<circle cx="38" cy="34" r="5" fill="{PINK}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+{t(52, 39, "AUTO-SHIPPED RADAR // 6 LATEST REPOSITORIES", 13, PINK, 700, cls="m", extra='letter-spacing="2"')}
+{t(1164, 39, "AUTO-SYNCED VIA GITHUB ACTIONS", 11, DIM, 500, "end", "m")}"""]
+
+    for idx, r in enumerate(latest):
+        col = accents[idx % len(accents)]
+        sv, se, ssym = shapes[idx % 3]
+        col_i, row_i = idx % 3, idx // 3
+        cx0, cy0 = 32 + col_i * 384, 64 + row_i * 186
+        cw, ch = 368, 170
+
+        pushed = dt.datetime.fromisoformat(r["pushed_at"].replace("Z", "+00:00"))
+        age_d = max(0, (now - pushed).days)
+        age_lbl = "TODAY" if age_d == 0 else f"{age_d}D AGO"
+        lang = r.get("language") or "Code"
+        lcol = LANG_COLORS.get(lang, "#9aa4ff")
+        stars = r.get("stargazers_count", 0)
+        desc = (r.get("description") or "Production AI & automation engineering repository.").strip()
+        name = r["name"]
+        if len(name) > 22:
+            name = name[:21] + "…"
+
+        b.append(
+            f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{ch}" rx="14" fill="#ffffff" fill-opacity=".03" stroke="{col}" stroke-opacity=".45"/>'
+            + wire3d(sv, se, cx0 + 42, cy0 + 48, 19, ssym, 16, 5.2 + idx * 0.4, 0.38, col, "#ffffff", 1.5, 1.1)
+            + t(cx0 + 74, cy0 + 42, name, 16, INK, 800)
+            + f'<circle cx="{cx0 + 80}" cy="{cy0 + 60}" r="4.5" fill="{lcol}"/>'
+            + t(cx0 + 90, cy0 + 64, f"{lang}" + (f" · ★ {stars}" if stars else ""), 12, DIM, 500)
+            + f'<rect x="{cx0 + cw - 78}" y="{cy0 + 18}" width="62" height="20" rx="10" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-opacity=".6"/>'
+            + t(cx0 + cw - 47, cy0 + 32, age_lbl, 10, col, 700, "middle", "m")
+        )
+        for li, ln in enumerate(wrap(desc, 42)[:2]):
+            b.append(t(cx0 + 20, cy0 + 102 + li * 20, ln, 13, "#c9cfee", 400))
+        b.append(t(cx0 + 20, cy0 + 150, f"github.com/{USER}/{r['name'][:26]}", 11, col, 500, cls="m"))
+
+    return svg(W, H, "".join(b), "", f"Auto-synced radar of {USER}'s 6 most recently pushed repositories")
+
+
+def stats(user: dict, own: list[dict]) -> str:
     stars = sum(r["stargazers_count"] for r in own)
     langs: dict[str, int] = {}
     for r in own:
@@ -643,9 +907,16 @@ if __name__ == "__main__":
     write("research.svg", research())
     write("divider.svg", divider())
     write("footer.svg", footer())
-    for i, p in enumerate(PROJECTS):
-        write(f"card-{p[0]}.svg", card(p, i))
+
+    repo_map = None
     try:
-        write("stats.svg", stats())
-    except Exception as exc:  # keep the previous stats panel if the API is unavailable
-        print(f"stats skipped: {exc}")
+        user_data, own_repos, repo_map, calendar = fetch_github_data()
+        write("stats.svg", stats(user_data, own_repos))
+        write("radar-3d.svg", radar_3d(own_repos))
+        if calendar:
+            write("city-3d.svg", city_3d(calendar))
+    except Exception as exc:  # keep the previous live panels if the API is unavailable
+        print(f"live github data skipped: {exc}")
+
+    for i, p in enumerate(PROJECTS):
+        write(f"card-{p[0]}.svg", card(p, i, repo_map))

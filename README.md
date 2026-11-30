@@ -10,7 +10,9 @@
 
 <a href="https://sivanesanbalu.github.io/Sivanesanbalu/shinobi/"><img alt="Enter the 3D scroll" src="https://img.shields.io/badge/%E2%9A%A1_ENTER_THE_3D_SCROLL-LIVE_SITE-FFD84A?style=for-the-badge&labelColor=04050d"/></a>
 
-<img src="assets/neo/rocket-launch-3d.webp" width="280" alt="3D rocket launching from a browser window"/>
+<img src="assets/neo/hero.svg" width="100%" alt="Sivanesan B — 3D Neural Command Core & Cyber-City Hero"/>
+
+<img src="assets/neo/rocket-launch-3d.webp" width="240" alt="3D rocket launching from a browser window"/>
 
 **🚀 From idea → prototype → production — launching AI that actually ships.**
 
@@ -58,20 +60,26 @@ My rule: *build it, prove it, expose its limits, then harden it before calling i
 
 </div>
 
+### ⟢ 02b // live shipped radar (auto-synced)
+
+<img src="assets/neo/radar-3d.svg" width="100%" alt="Auto-synced 3D holographic radar of the 6 most recently pushed repositories"/>
+
 ### ⟢ 03 // research
 
 <a href="https://doi.org/10.1109/ICNGCS64900.2025.11183217"><img src="assets/neo/research.svg" width="100%" alt="Eco-Transformers: 58% lower CO2 and 56% faster inference"/></a>
 
-### ⟢ 04 // live telemetry
+### ⟢ 04 // live telemetry & 3D skyline
 
-<img src="assets/neo/stats.svg" width="100%" alt="Live GitHub stats, refreshed daily"/>
+<img src="assets/neo/city-3d.svg" width="100%" alt="NEO-CITY 3D Isometric Contribution Skyline — auto-refreshed from GitHub GraphQL"/>
+
+<img src="assets/neo/stats.svg" width="100%" alt="Live GitHub stats, refreshed every 6 hours"/>
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/Sivanesanbalu/Sivanesanbalu/output/github-contribution-grid-snake-dark.svg" width="100%" alt="Contribution snake"/>
 </div>
 
 <details>
-<summary><b>🏙️ See my contributions as a 3D city</b></summary>
+<summary><b>🏙️ Alternate 3D isometric night-view projection</b></summary>
 <br/>
 <img src="https://raw.githubusercontent.com/Sivanesanbalu/Sivanesanbalu/output/profile-night-view.svg" width="100%" alt="3D isometric contribution graph"/>
 </details>

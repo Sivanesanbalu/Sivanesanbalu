@@ -2,7 +2,8 @@ name: Refresh NEO-CITY profile visuals
 
 on:
   schedule:
-    - cron: "30 0 * * *"
+    # Auto-refresh every 6 hours
+    - cron: "0 */6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
