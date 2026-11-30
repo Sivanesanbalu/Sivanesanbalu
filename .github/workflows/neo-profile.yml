@@ -1,4 +1,4 @@
-name: Refresh NEO-CITY profile visuals
+name: Refresh Quantum 3D Profile
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/build_neo_profile.py"
+      - "scripts/build_quantum_profile.py"
       - ".github/workflows/neo-profile.yml"
 
 permissions:
@@ -27,19 +27,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generate animated SVGs and live stats
+      - name: Generate Quantum 3D SVGs and live stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_USER: ${{ github.repository_owner }}
-        run: python scripts/build_neo_profile.py
+        run: python scripts/build_quantum_profile.py
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/neo
+          git add assets/quantum
           if git diff --cached --quiet; then
             echo "Visuals already up to date"
           else
-            git commit -m "chore(profile): refresh live telemetry"
+            git commit -m "chore(profile): refresh quantum 3D telemetry"
             git push
           fi

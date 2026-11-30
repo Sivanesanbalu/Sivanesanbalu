@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-label="Eco-Transformers IEEE 2025 Research: 58% lower CO2, 56% faster inference"><title>Eco-Transformers IEEE 2025 Research: 58% lower CO2, 56% faster inference</title><style>text{font-family:'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}</style><defs>
+<linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1120"/><stop offset="1" stop-color="#06201a"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="218" rx="18" fill="url(#rb)" stroke="#10b981" stroke-opacity=".45"/>
+<text x="34" y="42" font-size="12" fill="#34d399" font-weight="700" text-anchor="start" class="m" letter-spacing="1.8">IEEE ICNGCS 2025 · PUBLISHED RESEARCH · BEST FINAL YEAR PROJECT AWARD</text>
+<text x="34" y="86" font-size="26" fill="#f8fafc" font-weight="800" text-anchor="start" >Eco-Transformers: Carbon-Efficient &amp; Accelerated LLM Inference</text>
+<text x="34" y="118" font-size="15" fill="#cbd5e1" font-weight="400" text-anchor="start" >Self-pruning and dynamic activation freezing mechanisms for transformer models — zero perplexity loss.</text>
+<text x="34" y="178" font-size="13" fill="#22d3ee" font-weight="600" text-anchor="start" class="m" >DOI: 10.1109/ICNGCS64900.2025.11183217  ·  Click to read on IEEE Xplore →</text>
+<rect x="820" y="34" width="164" height="152" rx="14" fill="#030712" stroke="#10b981" stroke-opacity=".5"/>
+<text x="902" y="92" font-size="42" fill="#34d399" font-weight="900" text-anchor="middle" filter="url(#glow)">-58%</text>
+<text x="902" y="124" font-size="11" fill="#94a3b8" font-weight="700" text-anchor="middle" class="m" >CO₂ EMISSIONS</text>
+<text x="902" y="144" font-size="11" fill="#10b981" font-weight="500" text-anchor="middle" >gCO₂eq reduced</text>
+<rect x="1002" y="34" width="164" height="152" rx="14" fill="#030712" stroke="#06b6d4" stroke-opacity=".5"/>
+<text x="1084" y="92" font-size="42" fill="#22d3ee" font-weight="900" text-anchor="middle" filter="url(#glow)">+56%</text>
+<text x="1084" y="124" font-size="11" fill="#94a3b8" font-weight="700" text-anchor="middle" class="m" >INFERENCE SPEED</text>
+<text x="1084" y="144" font-size="11" fill="#06b6d4" font-weight="500" text-anchor="middle" >forward-pass gain</text></svg>
