@@ -4,7 +4,7 @@
 </defs>
 <rect x="1" y="1" width="1198" height="218" rx="18" fill="url(#rb)" stroke="#10b981" stroke-opacity=".45"/>
 <text x="34" y="42" font-size="12" fill="#34d399" font-weight="700" text-anchor="start" class="m" letter-spacing="1.8">IEEE ICNGCS 2025 · PUBLISHED RESEARCH · BEST FINAL YEAR PROJECT AWARD</text>
-<text x="34" y="86" font-size="26" fill="#f8fafc" font-weight="800" text-anchor="start" >Eco-Transformers: Carbon-Efficient &amp; Accelerated LLM Inference</text>
+<text x="34" y="86" font-size="22" fill="#f8fafc" font-weight="800" text-anchor="start" >Eco-Transformers: Carbon-Efficient &amp; Accelerated LLM Inference</text>
 <text x="34" y="118" font-size="15" fill="#cbd5e1" font-weight="400" text-anchor="start" >Self-pruning and dynamic activation freezing mechanisms for transformer models — zero perplexity loss.</text>
 <text x="34" y="178" font-size="13" fill="#22d3ee" font-weight="600" text-anchor="start" class="m" >DOI: 10.1109/ICNGCS64900.2025.11183217  ·  Click to read on IEEE Xplore →</text>
 <rect x="820" y="34" width="164" height="152" rx="14" fill="#030712" stroke="#10b981" stroke-opacity=".5"/>

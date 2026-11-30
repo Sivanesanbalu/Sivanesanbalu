@@ -738,7 +738,7 @@ def research_quantum() -> str:
 </defs>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="url(#rb)" stroke="{EMERALD}" stroke-opacity=".45"/>
 {t(34, 42, "IEEE ICNGCS 2025 · PUBLISHED RESEARCH · BEST FINAL YEAR PROJECT AWARD", 12, MINT, 700, cls="m", extra='letter-spacing="1.8"')}
-{t(34, 86, "Eco-Transformers: Carbon-Efficient & Accelerated LLM Inference", 26, INK, 800)}
+{t(34, 86, "Eco-Transformers: Carbon-Efficient & Accelerated LLM Inference", 22, INK, 800)}
 {t(34, 118, "Self-pruning and dynamic activation freezing mechanisms for transformer models — zero perplexity loss.", 15, "#cbd5e1", 400)}
 {t(34, 178, "DOI: 10.1109/ICNGCS64900.2025.11183217  ·  Click to read on IEEE Xplore →", 13, SKY, 600, cls="m")}
 <rect x="820" y="34" width="164" height="152" rx="14" fill="{BG}" stroke="{EMERALD}" stroke-opacity=".5"/>
